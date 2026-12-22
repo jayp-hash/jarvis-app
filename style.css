@@ -79,7 +79,7 @@ details.x:first-of-type{border-top:0}
 details.x summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px}
 details.x summary::-webkit-details-marker{display:none}
 details.x summary::after{content:"›";color:var(--muted);transition:transform .15s}
-details.x[open] summary::after{transform:rotate(90deg)}
+details.x[open]>summary::after{transform:rotate(90deg)}
 details.x .in{padding-top:8px;font-size:15px}
 .pill{display:inline-block;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--muted)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
