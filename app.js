@@ -26,6 +26,7 @@ let CFG=readCfg();
 const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u||'');
 if(CFG&&!okUrl(CFG.u))CFG=null;
 const DEMO=!CFG;
+window.addEventListener('hashchange',()=>{const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')&&h.get('k'))location.reload()});
 
 /* ---------- data ---------- */
 let D=null,LOADING=false,ERR='';

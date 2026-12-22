@@ -24,6 +24,7 @@ button{cursor:pointer}
 
 main{max-width:720px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))}
 .view{display:grid;gap:14px}
+[hidden]{display:none!important}
 .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 0 var(--line)}
 .card h2{font-size:19px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .card h2 small{font:500 13px Inter,sans-serif;color:var(--muted)}
