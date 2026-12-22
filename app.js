@@ -205,7 +205,7 @@ function vWork(){
   const wk=J.filter(o=>{const d=pd(o['Date Applied']);return d&&(n-d)<7*864e5}).length,rej=J.filter(o=>/reject/i.test(o.Status)).length;
   const jr=o=>row({title:o.Company,meta:esc([o.Position,o.Status,o['Date Applied']?'applied '+o['Date Applied']:''].filter(Boolean).join(' · ')),act:urlIn(o['Source / Job Posting Link'])?{label:'Posting',href:urlIn(o['Source / Job Posting Link'])}:null});
   const s=D&&D.score||[],tot=s.find(r=>/^Total/.test(r[0]||''))||[],pay=s.find(r=>r[0]==='Paying clients')||[];
-  const spT=(D&&D.sptoday||[]).slice(2).filter(r=>r[0]);const sp=D&&D.outreach;
+  const spT=(()=>{const o=[];for(const r of (D&&D.sptoday||[]).slice(2)){if(/^(done today|coming up|today's outreach)/i.test(String(r[0]||'')))break;if(r[0]&&r[0]!==r[1])o.push(r)}return o})();const sp=D&&D.outreach;
   $('#v-work').innerHTML=
    '<div class="card"><h2>Job search</h2><div class="stats"><div class="stat"><b>'+J.length+'</b><span>applications</span></div><div class="stat"><b>'+wk+'</b><span>applied this week</span></div><div class="stat"><b>'+iv.length+'</b><span>at interview stage</span></div><div class="stat"><b>'+rej+'</b><span>rejections</span></div></div></div>'
    +'<div class="card"><h2>Interviews <small>'+iv.length+'</small></h2><ul class="list">'+(iv.map(jr).join('')||'<li class="empty">Nothing at interview stage right now.</li>')+'</ul></div>'
