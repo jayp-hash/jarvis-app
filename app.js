@@ -182,12 +182,12 @@ function vHealth(){
     h+='<div class="card"><h2>Knee routine <small>'+esc(Math.round(planKnee(today3).reduce((s,x)=>s+x.secs,0)/60))+' min</small></h2>'
      +'<p class="small muted">Last 7 days: '+last7.map(d=>(on('knee|'+key(d))?'●':'○')).join(' ')+'</p>'
      +'<div class="moves" id="kMoves"></div><div class="btns"><button type="button" class="btn pri" data-do="knee">Start today\'s 3</button><button type="button" class="btn '+(on(kk)?'done':'')+'" data-tk="'+kk+'">'+(on(kk)?'✓ Done today':'Mark done')+'</button></div>'
-     +'<details class="x"><summary>All '+c.MOVES.length+' moves</summary><div class="in"><div class="moves" id="kAll"></div><div class="btns"><button type="button" class="btn" data-do="kneeall">Start all '+c.MOVES.length+'</button></div></div></details></div>';
+     +'<details class="x" id="kAllD"><summary>All '+c.MOVES.length+' moves</summary><div class="in"><div class="moves" id="kAll"></div><div class="btns"><button type="button" class="btn" data-do="kneeall">Start all '+c.MOVES.length+'</button></div></div></details></div>';
     const sk=reg('stim|'+T,{tab:'Ticks',a:'stim',b:T}),sday=[1,3,5].includes(new Date().getDay());
     h+='<div class="card"><h2>Stimulator <small>Mon, Wed, Fri</small></h2><p class="small">'+(sday?'Today is a stimulator day.':'Not a stimulator day. Next one is '+esc(nextStim())+'.')+'</p><div class="btns"><button type="button" class="btn '+(on(sk)?'done':'')+'" data-tk="'+sk+'">'+(on(sk)?'✓ Session done':'Session done')+'</button></div></div>';
     $('#v-health').innerHTML=h;
     today3.forEach(m=>moveCard(m,$('#kMoves')));
-    $('#v-health details.x').addEventListener('toggle',e=>{const host=$('#kAll');if(e.target.open&&!host.childElementCount)c.MOVES.forEach(m=>moveCard(m,host))});
+    $('#kAllD').addEventListener('toggle',e=>{const host=$('#kAll');if(e.target.open&&!host.childElementCount)c.MOVES.forEach(m=>moveCard(m,host))});
   } else $('#v-health').innerHTML=h;
 }
 function nextStim(){const d=new Date();for(let i=1;i<8;i++){d.setDate(d.getDate()+1);if([1,3,5].includes(d.getDay()))return WD[d.getDay()]}return ''}
