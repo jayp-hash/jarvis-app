@@ -159,7 +159,7 @@ function vLearn(){
    +c.FOLLOW.map((f,i)=>row({title:f.n,meta:esc(f.by),act:{label:'Watch',do:'vid:f'+i}})).join('')+'</ul></div>';
   $('#v-learn').innerHTML=h;
   const host=$('#dMoves');['bounce','runman','kick','glide'].forEach(k=>{const m=c.DANCE[k];if(!m)return;const a=document.createElement('article');a.className='mv';
-    a.innerHTML='<div class="st"></div><div><div class="mv-n">'+esc(m.name)+'</div><span class="mv-d">'+(k==='bounce'?'Warm-up and cool-down':'In the daily rotation')+'</span><ol class="cues small">'+m.cues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(m.src?'<div class="btns"><button type="button" class="btn" data-do="vid:d'+k+'">Watch the reel</button></div>':'')+'</div>';
+    a.innerHTML='<div class="st"></div><div><div class="mv-n">'+esc(m.name)+'</div><span class="mv-d">'+(k==='bounce'?'Warm-up and cool-down':'In the daily rotation')+'</span><ol class="cues small">'+m.cues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(m.src?'<div class="btns"><button type="button" class="btn" data-do="vid:d'+k+'">'+(/youtu/.test(m.src[1])?'Watch the video':'Watch the reel')+'</button></div>':'')+'</div>';
     host.appendChild(a);JarvisEngine.addStage(a.querySelector('.st'),m,{tapPause:true})});
 }
 
@@ -192,7 +192,7 @@ function vHealth(){
 }
 function nextStim(){const d=new Date();for(let i=1;i<8;i++){d.setDate(d.getDate()+1);if([1,3,5].includes(d.getDay()))return WD[d.getDay()]}return ''}
 function moveCard(m,host){const a=document.createElement('article');a.className='mv';
-  a.innerHTML='<div class="st"></div><div><div class="mv-n">'+esc(m.name)+'</div><span class="mv-d">'+esc(m.dose||'')+'</span><details class="x"><summary class="small">How to do it</summary><div class="in small"><ol class="cues">'+(m.how||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(m.easier?'<p>Easier: '+esc(m.easier)+'</p>':'')+(m.harder?'<p>Harder: '+esc(m.harder)+'</p>':'')+(m.why?'<p>Why: '+esc(m.why)+'</p>':'')+'</div></details>'+(m.src?'<div class="btns"><button type="button" class="btn" data-do="vid:k'+esc(m.id)+'">Watch the reel</button></div>':'')+'</div>';
+  a.innerHTML='<div class="st"></div><div><div class="mv-n">'+esc(m.name)+'</div><span class="mv-d">'+esc(m.dose||'')+'</span><details class="x"><summary class="small">How to do it</summary><div class="in small"><ol class="cues">'+(m.how||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(m.easier?'<p>Easier: '+esc(m.easier)+'</p>':'')+(m.harder?'<p>Harder: '+esc(m.harder)+'</p>':'')+(m.why?'<p>Why: '+esc(m.why)+'</p>':'')+'</div></details>'+(m.src?'<div class="btns"><button type="button" class="btn" data-do="vid:k'+esc(m.id)+'">'+(/youtu/.test(m.src[1])?'Watch the video':'Watch the reel')+'</button></div>':'')+'</div>';
   host.appendChild(a);JarvisEngine.addStage(a.querySelector('.st'),m,{tapPause:true})}
 
 /* ---------- WORK ---------- */
@@ -272,7 +272,7 @@ function embedUrl(u){
   m=String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);if(m)return {kind:'yt',src:'https://www.youtube-nocookie.com/embed/'+m[1]+'?playsinline=1&rel=0&modestbranding=1'};
   return null}
 function videoHtml(u){const e=embedUrl(u);if(!e)return '<p class="links">'+link(u,'Open the video')+'</p>';
-  return '<div class="vid '+e.kind+'"><iframe src="'+esc(e.src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="Video"></iframe></div><p class="links small">'+link(u,e.kind==='ig'?'Open in Instagram if it does not play':'Open in YouTube')+'</p>'}
+  return '<div class="vid '+e.kind+'"><iframe src="'+esc(e.src)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Video"></iframe></div><p class="links small">'+link(u,e.kind==='ig'?'Open in Instagram if it does not play':'Open in YouTube')+'</p>'}
 const sheet=$('#sheet');
 function openSheet(title,html){$('#shT').textContent=title;$('#shB').innerHTML=html;if(!sheet.open)sheet.showModal()}
 function openVideo(t,u){openSheet(t,videoHtml(u))}
@@ -286,7 +286,7 @@ function planKnee(list){const P=[];list.forEach(m=>{P.push({move:m,name:m.name,s
   else P.push({move:m,name:m.name,side:'Both legs',secs:m.secs,cues:m.how||[],work:1})});return P}
 function planDance(){const c=C(),[A,B]=c.DPAIRS[dayNo()%3].map(k=>c.DANCE[k]),F=c.FOLLOW[dayNo()%4],bn=c.DANCE.bounce,P=[];
   P.push({move:bn,name:'Warm-up bounce',side:'2 minutes',secs:120,cues:bn.cues});
-  for(const m of [A,B]){P.push({move:m,name:'Watch: '+m.name,side:'Watch the reel 2 or 3 times',secs:60,cues:[],video:m.src&&m.src[1]});
+  for(const m of [A,B]){P.push({move:m,name:'Watch: '+m.name,side:'Watch the video 2 or 3 times',secs:60,cues:[],video:m.src&&m.src[1]});
     for(let i=0;i<4;i++){P.push({move:m,name:m.name,side:'Round '+(i+1)+' of 4',secs:45,cues:m.cues});P.push({move:m,name:'Rest',side:'Shake out the legs',secs:15,cues:['Next round starts with a beep.']})}}
   for(let i=0;i<4;i++){P.push({move:A,alt:B,name:'Combo: '+A.name+' + '+B.name,side:'Round '+(i+1)+' of 4, switch every 8 counts',secs:45,cues:['8 counts of '+A.name.toLowerCase()+', then 8 counts of '+B.name.toLowerCase()+'.']});P.push({move:A,name:'Rest',side:'Shake out the legs',secs:15,cues:[]})}
   P.push({move:bn,name:'Follow along: '+F.n,side:'3 minutes',secs:180,cues:['Play the video and copy it.'],video:F.u});
