@@ -6,4 +6,6 @@ A phone-first personal chief-of-staff app. It opens on today's to-do list, and h
 - **No personal data in this repo.** Without a data link the app runs in demo mode on `demo.json`, which is made up.
 - **Built with Claude.** Daily routines run as scheduled Claude tasks that write to the same sheets: a morning brief, a job search, outreach prospect research and an Apple Health sync through an iPhone Shortcut.
 
+Case study: [case-study.html](https://jayp-hash.github.io/jarvis-app/case-study.html)
+
 Files: `index.html`, `style.css`, `app.js` (the app), `engine.js` (stick-figure animation for exercise and dance moves), `demo.json` (sample data).

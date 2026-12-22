@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis: running my week with AI agents</title>
+<meta name="description" content="Case study: a personal chief-of-staff system built with Claude agents, Google Sheets, Apps Script and a phone web app.">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0ec,#0f1216);--card:light-dark(#fff,#1a1e24);--card2:light-dark(#f5f6f3,#22272e);
+ --ink:light-dark(#14181d,#eef1f4);--muted:light-dark(#5a636d,#98a2ad);--line:light-dark(#dfe2dc,#2c333b);
+ --accent:light-dark(#2459d6,#6d9cff);--ok:light-dark(#178a5b,#4fcf95);--top:#0f1720}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.15;margin:0}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+section{padding:44px 0 0}
+.kicker{font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+h2{font-size:28px;margin-bottom:18px}
+.hero{background:var(--top);color:#fff;padding:56px 0 48px}
+.hero h1{font-size:clamp(32px,6vw,52px);max-width:760px}
+.hero p{color:#b9c4cf;font-size:19px;max-width:620px;margin:14px 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;font-weight:600;text-decoration:none;background:#2f6bff;color:#fff}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.08);color:#cfd8e0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--card);border-radius:18px;padding:18px}
+.stat b{display:block;font:700 40px "Inter Tight",Inter,sans-serif;color:var(--accent)}
+.stat span{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin:12px 0 0}
+.grid3{display:grid;gap:12px}
+@media(min-width:720px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--card);border-radius:18px;padding:18px}
+.card h3{font-size:18px;margin:10px 0 6px}
+.card ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
+.card li{margin:3px 0}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flow{display:grid;gap:10px}
+@media(min-width:820px){.flow{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}}
+.step{background:var(--card);border-radius:18px;padding:18px;position:relative}
+.num{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.step h3{font-size:17px;margin:10px 0 4px}
+.step p{margin:0;font-size:14px;color:var(--muted)}
+@media(min-width:820px){.flow .step:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px}}
+.tl{background:var(--card);border-radius:18px;padding:8px 18px;list-style:none;margin:0}
+.tl li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl time{font-weight:700;color:var(--accent);font-size:15px}
+.tl b{display:block}
+.tl span{font-size:14px;color:var(--muted)}
+.demo{display:grid;gap:24px;align-items:center}
+@media(min-width:820px){.demo{grid-template-columns:minmax(0,1fr) 340px}}
+.phone{width:min(340px,100%);margin:0 auto;aspect-ratio:9/18.5;border-radius:44px;background:#0b0e12;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.phone iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--bg)}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px 14px}
+.checks li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+footer{padding:48px 20px 60px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker" style="color:#8fb0ff">Case study</p>
+    <h1>Jarvis: running my week with AI agents</h1>
+    <p>Claude agents do the daily research, tracking and drafting. A phone app shows me what needs me.</p>
+    <div class="btns">
+      <a class="btn" href="./?demo=1">Try the demo app</a>
+      <a class="btn ghost" href="https://github.com/jayp-hash/jarvis-app">See the code</a>
+    </div>
+    <div class="chips">
+      <span class="chip">Claude agents</span><span class="chip">Google Sheets</span><span class="chip">Apps Script</span>
+      <span class="chip">GitHub Pages</span><span class="chip">iPhone Shortcuts</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p class="kicker">Results</p>
+  <h2>Outreach for my consulting business</h2>
+  <div class="stats">
+    <div class="stat"><b>853</b><span>messages sent</span></div>
+    <div class="stat"><b>20</b><span>replies</span></div>
+    <div class="stat"><b>4</b><span>calls booked</span></div>
+    <div class="stat"><b>1</b><span>paying client</span></div>
+  </div>
+  <p class="note">Stay Paying, subscription retention consulting. Since 31 Oct 2026.</p>
+</section>
+
+<section>
+  <p class="kicker">The problem</p>
+  <h2>Three jobs, one person</h2>
+  <div class="grid3">
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></div>
+      <h3>Job search</h3>
+      <ul><li>Find and check new roles</li><li>Tailor a CV for each</li><li>Track every application</li></ul>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg></div>
+      <h3>Consulting business</h3>
+      <ul><li>Research prospects</li><li>Draft outreach</li><li>Log sends and replies</li></ul>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+      <h3>Health and learning</h3>
+      <ul><li>Daily knee routine</li><li>Skills plan for CV gaps</li><li>Apple Watch numbers</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">How it works</p>
+  <h2>Four parts, no server</h2>
+  <div class="flow">
+    <div class="step"><div class="num">1</div><h3>Agents run</h3><p>Scheduled Claude routines, in the cloud</p></div>
+    <div class="step"><div class="num">2</div><h3>Sheets store it</h3><p>One shared record for every agent</p></div>
+    <div class="step"><div class="num">3</div><h3>Script serves it</h3><p>Apps Script turns the sheets into one feed</p></div>
+    <div class="step"><div class="num">4</div><h3>Phone shows it</h3><p>Web app on the Home Screen; ticks write back</p></div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">A normal day</p>
+  <h2>What runs without me</h2>
+  <ol class="tl">
+    <li><time>Before 7am</time><div><b>Research</b><span>New roles checked, prospects found, contacts verified</span></div></li>
+    <li><time>8am</time><div><b>Morning brief</b><span>One message: what needs me today</span></div></li>
+    <li><time>Midday, evening</time><div><b>Tracking</b><span>Sends and replies logged in the tracker</span></div></li>
+    <li><time>11:30pm</time><div><b>Health sync</b><span>iPhone Shortcut sends the day's Apple Watch numbers</span></div></li>
+  </ol>
+</section>
+
+<section>
+  <p class="kicker">Live demo</p>
+  <h2>The phone app</h2>
+  <div class="demo">
+    <ul class="checks">
+      <li>Opens on today's to-do list</li>
+      <li>Learning tab with videos that play inside the app</li>
+      <li>Animated exercise guides with a timer</li>
+      <li>Job and outreach progress at a glance</li>
+      <li>Demo runs on made-up data</li>
+    </ul>
+    <div class="phone"><iframe src="./?demo=1" title="Jarvis demo app" loading="lazy"></iframe></div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Lessons</p>
+  <h2>What I learned</h2>
+  <div class="grid3">
+    <div class="card"><h3>Rules beat prompts</h3><ul><li>Each agent has written rules</li><li>One shared record avoids lost context</li></ul></div>
+    <div class="card"><h3>A person sends</h3><ul><li>Agents draft</li><li>I approve anything that speaks or spends for me</li></ul></div>
+    <div class="card"><h3>Show less</h3><ul><li>Surface only what needs action</li><li>Everything else stays in the sheets</li></ul></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">Built by Jay Pshyk with Claude, Google Apps Script, Google Sheets and GitHub Pages.</footer>
+</body>
+</html>

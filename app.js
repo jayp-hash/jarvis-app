@@ -12,12 +12,13 @@ const fmtT=d=>{let h=d.getHours(),m=d.getMinutes();const ap=h<12?'am':'pm';h=h%1
 const urlIn=s=>(String(s||'').match(/https:\/\/[^\s)"<>]+/)||[])[0];
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const link=(u,t)=>safeUrl(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t||'Open')+'</a>':'';
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let NS='';const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 function bkkNow(){try{const p={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()))p[x.type]=x.value;return p.year+'-'+p.month+'-'+p.day+' '+p.hour+':'+p.minute+':'+p.second}catch(e){const d=new Date();return key(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}}
 
 /* ---------- config: the link and key live in the page address after #, so they stay on this phone ---------- */
 function readCfg(){
+  if(new URLSearchParams(location.search).has('demo'))return null;
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('u')&&h.get('k')){const c={u:h.get('u'),k:h.get('k')};store.set('jv-cfg',c);return c}
   return store.get('jv-cfg',null);
@@ -26,6 +27,7 @@ let CFG=readCfg();
 const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u||'');
 if(CFG&&!okUrl(CFG.u))CFG=null;
 const DEMO=!CFG;
+if(DEMO)NS='demo:'; /* demo ticks never mix with real ones */
 window.addEventListener('hashchange',()=>{const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')&&h.get('k'))location.reload()});
 
 /* ---------- data ---------- */
@@ -231,7 +233,7 @@ function vMore(){
    +'<div class="card setup"><h2>About this app</h2>'
    +(DEMO?'<p class="small">This is a demo with made-up data. To connect your own data, paste your data link and key.</p><label class="small">Data link<input id="cfgU" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="small">Key<input id="cfgK" autocomplete="off"></label><button type="button" class="btn pri" data-do="savecfg">Connect</button>'
        :'<p class="small">Connected to your Jarvis sheets. '+(D&&D.at?'Data from '+esc(D.at)+' Bangkok.':'')+(ERR?' Last update failed: '+esc(ERR)+'.':'')+'</p><div class="btns"><button type="button" class="btn" data-do="forget">Disconnect this phone</button></div>')
-   +'</div>';
+   +'<p class="links small"><a href="case-study.html" target="_top">How this app was built</a></p></div>';
   $('#libQ').addEventListener('input',e=>{LIBQ=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;vMore();const q=$('#libQ');q.focus();try{q.setSelectionRange(p,p)}catch(x){}});
 }
 
