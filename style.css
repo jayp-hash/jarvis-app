@@ -140,3 +140,7 @@ details.x .in{padding-top:8px;font-size:15px}
 .hero .ra.pri{background:#fff;color:var(--accent)}
 .hero .time{color:#fff}
 .hero .empty{color:rgba(255,255,255,.85)}
+/* keep long links and words inside the screen on phones */
+html{overflow-x:hidden}
+.rb{grid-template-columns:minmax(0,1fr)}
+.rt,.rm,.rb,p,li,summary,.mv-n,.mv-d{overflow-wrap:anywhere}
