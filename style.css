@@ -131,3 +131,12 @@ details.x .in{padding-top:8px;font-size:15px}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .setup input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card2);font-size:16px;margin:4px 0 10px}
+.hero .row{border-color:rgba(255,255,255,.25)}
+.hero .rm,.hero .muted{color:rgba(255,255,255,.85)}
+.hero .tk i{border-color:rgba(255,255,255,.8)}
+.hero .row.on .tk i{background:#fff;border-color:#fff;color:var(--accent)}
+.hero .row.on .rt{color:rgba(255,255,255,.75)}
+.hero .ra{background:rgba(255,255,255,.18);color:#fff}
+.hero .ra.pri{background:#fff;color:var(--accent)}
+.hero .time{color:#fff}
+.hero .empty{color:rgba(255,255,255,.85)}
