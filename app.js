@@ -8,7 +8,7 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const pd=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const dayLbl=d=>WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
-const fmtT=d=>{let h=d.getHours(),m=d.getMinutes();const ap=h<12?'am':'pm';h=h%12||12;return h+(m?':'+pad(m):'')+ap};
+const fmtT=d=>{let h,m;try{const o={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d))o[x.type]=x.value;h=+o.hour;m=+o.minute}catch(e){h=d.getHours();m=d.getMinutes()}const ap=h<12?'am':'pm';h=h%12||12;return h+(m?':'+pad(m):'')+ap};
 const urlIn=s=>(String(s||'').match(/https:\/\/[^\s)"<>]+/)||[])[0];
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 const link=(u,t)=>safeUrl(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t||'Open')+'</a>':'';
@@ -108,7 +108,7 @@ function vToday(){
   if(c.SOI)rt.push(row({k:reg('day-'+T+'|soi',{tab:'Ticks',a:'learn',b:T}),title:'SoiTalk lesson',meta:'Under 10 min',act:{label:'Open',href:c.SOI}}));
   if(c.DANCE)rt.push(row({k:reg('day-'+T+'|dance',{tab:'Ticks',a:'learn',b:T}),title:'Dance practice',meta:'20 min with videos',act:{label:'Start',do:'dance'}}));
   const spr=(c.SPR||[]).find(s=>s.d===T);
-  if(spr)rt.push(row({k:reg('spr-'+T,{tab:'Ticks',a:'learn',b:T}),title:'Learning: '+spr.f,meta:esc(spr.i.length+' items'),act:{label:'See',do:'go:learn'}}));
+  if(spr)rt.push(row({k:reg('spr-'+T,{tab:'Ticks',a:'learn',b:T}),title:'Learning: '+spr.f,meta:esc(spr.i.length+(spr.i.length===1?' item':' items')),act:{label:'See',do:'go:learn'}}));
   const loops=liveLoops(),ls=SHOWLOOPS?loops:loops.slice(0,5);
   const lp=ls.map(o=>row({k:reg('o'+o.Item,{tab:'Done',a:'Needs you',b:o.Item}),title:o.Item,meta:esc(String(o.Detail||'').slice(0,140)),act:urlIn(o.Detail)?{label:'Open',href:urlIn(o.Detail)}:null}));
   const all=[...calToday().map(e=>T+'|c'+e.id),...(c.MOVES?['knee|'+T]:[]),...(c.SOI?['day-'+T+'|soi']:[]),...(c.DANCE?['day-'+T+'|dance']:[]),...(spr?['spr-'+T]:[])];
