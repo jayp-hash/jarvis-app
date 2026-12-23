@@ -111,7 +111,7 @@ const fmtN=(x,d)=>isNaN(x)?'':(d?x.toFixed(d):Math.round(x).toLocaleString('en-U
 const clean=t=>String(t||'').replace(/^\s*\d{1,2} \w{3}\s+[\d:\-–apm ]*(Bangkok)?\s*:\s*/i,'').replace(/^[A-Z][A-Z ]{2,}:\s*/,'').replace(/(^|\s)'|'(\s|$)/g,'$1$2').replace(/\(?[^()]*trig_[A-Za-z0-9]+[^()]*\)?/g,'').replace(/\btrig_[A-Za-z0-9]+/g,'').replace(/https:\/\/\S+/g,'').replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').replace(/[;,:\s]+$/,'').trim();
 const short=(t,n)=>{t=String(t||'').trim();if(t.length<=n)return t;const c=t.slice(0,n);const i=Math.max(c.lastIndexOf(' '),n-12);return c.slice(0,i).replace(/[,;:\s]+$/,'')+'…'};
 const firstS=t=>{const m=clean(t).match(/^(.+?)[.;!?](\s|$)/);return m?m[1]:clean(t)};
-const splitT=t=>{t=clean(t);const m=t.match(/^(.+?)\s*(?:\((.+?)\)|\s:\s(.+)|\s-\s(.+))$/);return m?[m[1].trim(),(m[2]||m[3]||m[4]||'').trim()]:[t,'']};
+const splitT=t=>{t=clean(t);const m=t.match(/^(.+?)\s*(?:\s:\s|\s-\s|\()(.+)$/);return m?[m[1].replace(/[\s:]+$/,'').trim(),m[2].replace(/^[\s:(]+|[)\s]+$/g,'').replace(/\)\s*/,' · ').trim()]:[t,'']};
 const noPar=t=>String(t||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
 const place=w=>{w=String(w||'');if(/^https:/.test(w))return '';return w.split(/[,(]/)[0].trim()};
 function healthRows(){return objs(D&&D.health).filter(o=>/^\d{4}-\d{2}-\d{2}$/.test(String(o.Date).trim())).sort((a,b)=>String(a.Date).localeCompare(String(b.Date)))}
@@ -328,7 +328,7 @@ function vMore(){
 }
 const libsQ=()=>objs(D&&D.brain).filter(o=>o.Section==='LINK'&&(!LIBQ||(o.Item+' '+o.Detail).toLowerCase().includes(LIBQ)));
 function libList(libs){return list(libs.slice(0,40).map(o=>{const u=urlIn(o.Detail)||urlIn(o.Item);const sp=splitT(o.Item);const extra=clean(String(o.Detail).replace(/https:\/\/\S+/g,''));return row({lead:licOf(u,o.Item+' '+o.Detail),title:sp[0],meta:esc(short([sp[1],extra].filter(Boolean).join(' · '),80)),go:u&&safeUrl(u)?{href:u}:null})}),'No links match.')}
-function evRow(e){const d=pd(e.d);return row({lead:d?dtile(d):'',title:e.t,meta:esc(e.w),go:safeUrl(urlIn(e.u))?{href:urlIn(e.u)}:null})}
+function evRow(e){const d=pd(e.d);return row({lead:d?dtile(d):'',title:clean(e.t),meta:esc(e.w),go:safeUrl(urlIn(e.u))?{href:urlIn(e.u)}:null})}
 
 /* ---------- views ---------- */
 const V={today:vToday,learn:vLearn,health:vHealth,work:vWork,more:vMore};
