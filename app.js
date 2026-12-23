@@ -111,7 +111,7 @@ const fmtN=(x,d)=>isNaN(x)?'':(d?x.toFixed(d):Math.round(x).toLocaleString('en-U
 const clean=t=>String(t||'').replace(/^\s*\d{1,2} \w{3}\s+[\d:\-–apm ]*(Bangkok)?\s*:\s*/i,'').replace(/^[A-Z][A-Z ]{2,}:\s*/,'').replace(/(^|\s)'|'(\s|$)/g,'$1$2').replace(/\(?[^()]*trig_[A-Za-z0-9]+[^()]*\)?/g,'').replace(/\btrig_[A-Za-z0-9]+/g,'').replace(/https:\/\/\S+/g,'').replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').replace(/[;,:\s]+$/,'').trim();
 const short=(t,n)=>{t=String(t||'').trim();if(t.length<=n)return t;const c=t.slice(0,n);const i=Math.max(c.lastIndexOf(' '),n-12);return c.slice(0,i).replace(/[,;:\s]+$/,'')+'…'};
 const firstS=t=>{const m=clean(t).match(/^(.+?)[.;!?](\s|$)/);return m?m[1]:clean(t)};
-const splitT=t=>{t=clean(t);const m=t.match(/^(.+?)\s*(?:\s:\s|\s-\s|\()(.+)$/);return m?[m[1].replace(/[\s:]+$/,'').trim(),m[2].replace(/^[\s:(]+|[)\s]+$/g,'').replace(/\)\s*/,' · ').trim()]:[t,'']};
+const splitT=t=>{t=clean(t);const m=t.match(/^(.+?)\s*(?:\s:\s|\s-\s|\()(.+)$/);return m?[m[1].replace(/[\s:]+$/,'').trim(),m[2].replace(/^[\s:(]+|[)\s]+$/g,'').replace(/\)\s*:?\s*/,' · ').trim()]:[t,'']};
 const noPar=t=>String(t||'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
 const place=w=>{w=String(w||'');if(/^https:/.test(w))return '';return w.split(/[,(]/)[0].trim()};
 function healthRows(){return objs(D&&D.health).filter(o=>/^\d{4}-\d{2}-\d{2}$/.test(String(o.Date).trim())).sort((a,b)=>String(a.Date).localeCompare(String(b.Date)))}
