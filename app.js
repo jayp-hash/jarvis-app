@@ -58,6 +58,7 @@ function buildTicks(){
   const add=(rows,kc,sc,tc)=>{const v=rows||[];const h=v[0]||[];const K=col(h,kc),S=col(h,sc),T=col(h,tc);if(K<0||S<0)return;
     for(const r of v.slice(1)){const k=String(r[K]||'').trim();if(!k)continue;const at=String(r[T]||'');const p=TK[k];if(!p||at>=p.at)TK[k]={done:!/undone|not done|^no$|false/i.test(String(r[S]||'')),at}}};
   if(D){add(D.done,'key','state','time (bangkok)');add(D.ticks,'key','state','time (bangkok)')}
+  buildPicks();
   for(const k in PEND){const p=PEND[k];const s=TK[k];if(p.saved&&s&&s.at>=p.at)delete PEND[k]}
   store.set('jv-pend',PEND);
 }
@@ -163,12 +164,14 @@ function vToday(){
   const open=all.filter(i=>!isDone(i)),done=all.filter(isDone);
   const doneBox=(n,key,shown,rowsH)=>n?(shown?list(rowsH):'')+'<button type="button" class="more" data-do="'+key+'" style="color:var(--muted)"><span style="display:flex;align-items:center;gap:10px"><span class="tk on" style="margin:0 -10px" aria-hidden="true"><i>✓</i></span>'+n+' done</span><span aria-hidden="true">'+(shown?'Hide':'›')+'</span></button>':'';
   const sp=D&&D.outreach;
+  const pt=pTop(),ptOn=pt&&pNext(pt)<=key(new Date(Date.now()+7*864e5));
   $('#v-today').innerHTML=heroH
    +(tips[0]?'<button type="button" class="tip" data-do="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span style="flex:1;min-width:0"><b>Tip:</b> '+esc(tips[0].t)+'</span><span class="chev" aria-hidden="true">›</span></button>':'')
    +sec('Your list')+'<div class="card">'+list(open.map(row),done.length?'':'Nothing else today.')+doneBox(done.length,'showdone',SHOWDONE,done.map(i=>row(Object.assign({},i,i.past?{k:null,done:true,act:null}:{act:null}))))+'</div>'
    +sec('Needs you',cnt(loops.length))+'<div class="card">'+list(lp,loopsDone.length?'':'Nothing needs you.')+(loops.length>3?'<button type="button" class="more" data-do="loops">'+(SHOWLOOPS?'Show fewer':'See all '+loops.length)+'<span aria-hidden="true">›</span></button>':'')
      +doneBox(loopsDone.length,'showldone',SHOWLDONE,loopsDone.map(o=>row({k:loopKey(o),title:clean(o.Item)})))+'</div>'
    +(up.length?sec('Coming up')+'<div class="card">'+list(up)+'</div>':'')
+   +(ptOn?sec('In Bangkok this week')+'<div class="card">'+list([pRow(pt,true)])+'</div>':'')
    +(sp?sec('Outreach today')+'<div class="card"><div class="bars">'+bar('Emails',sp.em,30)+bar('LinkedIn notes',sp.li,10)+'</div></div>':'');
 }
 
@@ -297,6 +300,68 @@ function vWork(){
   $('#v-work').innerHTML=h;
 }
 
+/* ---------- BANGKOK PICKS ----------
+   The Picks tab arrives as extra columns beside the ticks (header starts at "ID"). Marks are saved as ticks of kind "pick". */
+let PICKS=[],PM={},MSEG=store.get('jv-mseg','bkk'),PF='all',SHOWNO=false;
+function buildPicks(){
+  PICKS=[];PM={};const v=(D&&D.ticks)||[],h=v[0]||[],i0=h.findIndex(x=>String(x).trim()==='ID');
+  for(const r of v.slice(1))if(r[1]==='pick'&&r[2]){const p=PM[r[2]],at=String(r[0]||'');if(!p||at>=p.at)PM[r[2]]={at,state:String(r[4]||'').trim().toLowerCase(),why:String(r[5]||'')}}
+  if(i0<0)return;const H=h.slice(i0);
+  for(const r of v.slice(1)){const o=Object.fromEntries(H.map((c,i)=>[c,String(r[i0+i]??'').trim()]));if(!o.ID)continue;
+    o.kind=o.Kind.toLowerCase();o.type=o.Type.toLowerCase();o.on=(o.Dates.match(/\d{4}-\d{2}-\d{2}/g)||[]).sort();
+    const m=o.Matches.match(/^\s*(book|goal)\s*:\s*(.+)$/i);o.book=m&&/book/i.test(m[1])?m[2].trim():'';o.goal=m&&!o.book?m[2].trim():(m?'':o.Matches);PICKS.push(o)}
+}
+const pmk=id=>{const k='pick|'+id,p=PEND[k],s=PM[k];return p&&(!s||p.at>=s.at)?{state:p.row[4],why:p.row[5]}:(s||{state:'',why:''})};
+const pst=id=>{const s=pmk(id).state;return s==='interested'?'yes':s==='not for me'?'no':''};
+/* hour of the last time written, so a pick stays up until it is over */
+const pHr=(t,first)=>{const m=[...String(t||'').matchAll(/(\d{1,2})(?::\d{2})?\s*(am|pm)/gi)];if(!m.length)return first?0:24;const x=m[first?0:m.length-1];return (+x[1]%12)+(/pm/i.test(x[2])?12:0)};
+const pNext=o=>{const T=TODAY(),H=+bkkNow().slice(11,13);return o.on.find(d=>d>T||(d===T&&pHr(o.Time)>=H))||''};
+const pLive=o=>{if(o.kind==='dated')return !!pNext(o);if(o.kind!=='weekly')return false;const c=pd(o.Checked);return !!c&&(new Date()-c)<35*864e5&&(o.ID!=='va-hyrox'||!!pNext(o))};
+const pSort=(a,b)=>{const k=o=>(pNext(o)||'9999')+pad(pHr(o.Time,true));return k(a).localeCompare(k(b))};
+const pTop=()=>PICKS.filter(o=>(o.Top==='1'||pst(o.ID)==='yes')&&pLive(o)&&pNext(o)&&pst(o.ID)!=='no').sort(pSort)[0];
+function markPick(id,state,why){
+  const o=PICKS.find(x=>x.ID===id);if(!o)return;const old=pmk(id),k='pick|'+id,at=bkkNow();
+  PEND[k]={done:state==='interested',at,saved:false,tab:'Ticks',row:[at,'pick',k,TODAY(),state,(why?why+' · ':'')+o.Title]};store.set('jv-pend',PEND);
+  if(sheet.open)sheet.close();render();if(!DEMO)send(k);
+  toast(state==='interested'?'Interested':state==='not for me'?'Hidden':'Mark removed',()=>markPick(id,old.state||'cleared',(old.why||'').split(' · ').slice(0,-1).join(' · ')));
+}
+const PSVG={book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',goal:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2 4.3 4.3 0 0 1 8 2c0 6-8 11-8 11z"/></svg>'};
+const pIc=o=>o.book?PSVG.book:PSVG.goal;
+const dShort=s=>{const d=pd(s);return d?d.getDate()+' '+MON[d.getMonth()]:s};
+const pSpan=o=>o.on.length>1&&o.kind==='dated'?dShort(o.on[0]).split(' ')[0]+(o.on[0].slice(0,7)===o.on[o.on.length-1].slice(0,7)?'':' '+dShort(o.on[0]).split(' ')[1])+' to '+dShort(o.on[o.on.length-1]):'';
+const pWhen=o=>{const n=pNext(o);if(o.kind==='weekly')return o.Time;return [pSpan(o)||(n?WD[pd(n).getDay()]:''),o.Time.split(/ to /)[0]].filter(Boolean).join(pSpan(o)?', ':' ')};
+const pTile=(o,dt)=>{if(o.kind==='weekly'&&!dt)return '<span class="dtile g" aria-hidden="true"><span>'+esc(o.Day||'WEEKLY')+'</span></span>';const d=pd(pNext(o)||o.on[0]);return '<span class="dtile" aria-hidden="true"><span>'+MON[d.getMonth()].toUpperCase()+'</span><b>'+d.getDate()+'</b></span>'};
+const pRow=(o,dt)=>'<li><div class="pk"><button type="button" class="pko" data-do="pk:'+esc(o.ID)+'">'+pTile(o,dt===true)+'<span class="rb"><span class="rt">'+esc(o.Title)+'</span><span class="rm">'+esc([pWhen(o),place(o.Place),/^price not/i.test(o.Cost)?'':o.Cost].filter(Boolean).join(' · '))+'</span><span class="pw">'+pIc(o)+'<span>'+esc(o.book?'Like '+o.book:o.goal)+'</span></span>'+(o.Tag?'<span class="ptag">'+esc(o.Tag)+'</span>':'')+'</span></button>'
+  +'<button type="button" class="pht" data-do="pheart:'+esc(o.ID)+'" aria-pressed="'+(pst(o.ID)==='yes')+'" aria-label="Interested: '+esc(o.Title)+'">'+PSVG.heart+'</button></div></li>';
+const pHero=o=>'<button type="button" class="phero" data-do="pk:'+esc(o.ID)+'"><span class="k">Next good one for you</span><span class="t">'+esc(o.Title)+'</span><span class="m">'+esc([dayLbl(pd(pNext(o))),o.Time.split(/ to /)[0],place(o.Place)].filter(Boolean).join(' · '))+'</span><span class="w">'+esc(o.Why)+'</span></button>';
+function pickSheet(id,ask){
+  const o=PICKS.find(x=>x.ID===id);if(!o)return;const n=pNext(o),s=pst(id);
+  const when=o.kind==='weekly'?[(o.Day==='SUN'?'Sundays, ':'')+o.Time,n?'Next: '+dayLbl(pd(n)):'']:[(pSpan(o)||(n?dayLbl(pd(n)):''))+(o.Time?', '+o.Time:'')];
+  const L=[['When',when],['Where',[o.Place]],['Cost',[o.Cost]],['Join',[o.Join]],['Helps',[o.Helps]],['Know first',[o['Know first']],'pwarn'],['Checked',[o.Checked?dShort(o.Checked):'']]];
+  openSheet(o.Title,'<div class="pbig">'+pIc(o)+'<div><b>'+esc(o.book?'From your books: '+o.book:o.goal)+'</b><br>'+esc(o.Why)+'</div></div><dl class="pdl">'+L.map(([a,b,c])=>[a,b.filter(Boolean),c]).filter(x=>x[1].length).map(([a,b,c])=>'<div class="'+(c||'')+'"><dt>'+a+'</dt><dd>'+b.map(esc).join('<br>')+'</dd></div>').join('')+'</dl>'
+   +(ask?'<p class="pask">What put you off?</p><div class="prs">'+['Not my thing','Too far','Bad time','Costs too much'].map(y=>'<button type="button" data-do="pno:'+esc(id)+':'+y+'">'+y+'</button>').join('')+'</div>'
+     :'<div class="pbt"><button type="button" class="btn sec2" data-do="pheart:'+esc(id)+'" aria-pressed="'+(s==='yes')+'">Interested</button><button type="button" class="btn sec2" data-do="pask:'+esc(id)+'">Not for me</button>'+(safeUrl(o.Link)?'<a class="btn wide" href="'+esc(o.Link)+'" target="_blank" rel="noopener">'+(/instagram\.com/.test(o.Link)?'Open Instagram':'Open the event page')+'</a>':'')+'</div>'));
+  if(ask)$('.prs').scrollIntoView({block:'end'});
+}
+function vCity(evN){
+  const live=PICKS.filter(pLive),no=live.filter(o=>pst(o.ID)==='no'),yes=live.filter(o=>pst(o.ID)==='yes'),T=TODAY(),lim=key(new Date(Date.now()+35*864e5));
+  const vis=live.filter(o=>pst(o.ID)!=='no'&&(PF==='all'||(PF==='yes'?pst(o.ID)==='yes':o.type===PF)));
+  const d=vis.filter(o=>o.kind==='dated').sort(pSort),w=vis.filter(o=>o.kind==='weekly').sort((a,b)=>(pst(b.ID)==='yes')-(pst(a.ID)==='yes')),top=pTop();
+  const TY=[['all','All'],['business','Business'],['talk','Talks'],['training','Training'],['yes','Interested'+(yes.length?' '+yes.length:'')]];
+  const books=[...new Set(PICKS.map(o=>o.book).filter(Boolean))].map(b=>({b,p:live.filter(o=>o.book===b&&pst(o.ID)!=='no').sort(pSort),w:PICKS.find(o=>o.book===b&&o.kind==='watch')})).filter(x=>x.p.length||x.w).sort((a,b)=>!!b.p.length-!!a.p.length);
+  const mine=objs(D&&D.big).filter(o=>/^mine$/i.test(o.Type)&&!/done|deadline|cancel/i.test(o.Verdict)&&String(o.End||o.Start).slice(0,10)>=T&&String(o.Start).slice(0,10)<=lim).sort((a,b)=>String(a.Start).localeCompare(String(b.Start)));
+  const empty=PF==='yes'?'Tap a heart to keep a pick here.':'Nothing here right now.';
+  const chk=PICKS.map(o=>o.Checked).sort().pop();
+  return (top?pHero(top):'')+'<div class="chips">'+TY.map(([v,l])=>'<button type="button" aria-pressed="'+(PF===v)+'" data-do="pf:'+v+'"><span>'+esc(l)+'</span></button>').join('')+'</div>'
+   +sec('Coming up')+'<div class="card">'+list(d.map(pRow),empty)+'</div>'
+   +(w.length||PF==='all'||PF==='training'?sec('Every week')+'<div class="card">'+list(w.map(pRow),empty)+'</div>':'')
+   +(PF==='all'&&books.length?sec('From your books')+'<div class="card">'+list(books.map(x=>{const f=x.p[0];return f?row({lead:'',title:x.b,meta:esc([f.Title.split(/:| with /)[0],f.kind==='dated'&&pNext(f)?dShort(pNext(f)):''].filter(Boolean).join(', ')),go:{do:'pk:'+f.ID}}):row({lead:'',title:x.b,meta:esc('Looking for: '+x.w.Why.charAt(0)+x.w.Why.slice(1))})}))+'</div>':'')
+   +(PF==='all'&&mine.length?sec('Already in your calendar')+'<div class="card">'+list(mine.map(o=>{const s=pd(o.Start);return '<li><div class="row"><span class="dtile g" aria-hidden="true"><span>'+MON[s.getMonth()].toUpperCase()+'</span><b>'+s.getDate()+'</b></span><div class="rb"><span class="rt">'+esc(clean(o.Title))+'</span><span class="rm">'+esc(place(o.Where))+'</span></div></div></li>'}))+'</div>':'')
+   +(PF==='all'?'<div class="card">'+list([row({lead:'',title:'Everything else, next 2 weeks',meta:evN+' events, pickleball included',go:{do:'sheet:allev'}})])
+     +(no.length?'<button type="button" class="more" data-do="phid" style="color:var(--muted)">'+no.length+' marked not for me<span>'+(SHOWNO?'Hide':'Show')+'</span></button>'+(SHOWNO?list(no.map(o=>row({lead:'',title:o.Title,meta:esc(pmk(o.ID).why.split(' · ').slice(0,-1).join(' · ')),act:{label:'Bring back',do:'pback:'+o.ID}}))):''):'')+'</div>':'')
+   +(chk?'<p class="note">Last checked '+esc(dayLbl(pd(chk)))+'.</p>':'');
+}
+
 /* ---------- MORE ---------- */
 let LIBQ='',EVF='all';
 const LIC={sheet:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/>',page:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>'};
@@ -304,7 +369,7 @@ const licOf=(u,d)=>{const s=String(u||'')+' '+String(d||'');const k=/spreadsheet
 function vMore(){
   const n=new Date(),T=TODAY(),end=key(new Date(n.getTime()+14*864e5));
   const ev=[];for(const o of objs(D&&D.local))if(o.Date>=T&&o.Date<=end)ev.push({d:o.Date,s:o.Start||'',t:o.Title,ty:String(o.Type||'').toLowerCase(),w:[/^\d{1,2}:\d{2}$/.test(o.Start||'')?fmtT(new Date(o.Date+'T'+pad(o.Start.split(':')[0])+':'+o.Start.split(':')[1]+':00+07:00')):'',place(o.Where)].filter(Boolean).join(' · '),u:o.Link});
-  for(const o of objs(D&&D.big))if((o.End||o.Start)>=T&&o.Start<=end)ev.push({d:o.Start,s:'',t:o.Title,ty:String(o.Type||'').toLowerCase(),w:place(o.Where),u:o.Link});
+  for(const o of objs(D&&D.big))if((o.End||o.Start)>=T&&o.Start<=end&&!(PICKS.length&&/^mine$/i.test(o.Type)))ev.push({d:o.Start,s:'',t:o.Title,ty:String(o.Type||'').toLowerCase(),w:place(o.Where),u:o.Link});
   ev.sort((a,b)=>(a.d+pad(String(a.s).split(':')[0]||'99')+String(a.s).split(':')[1]).localeCompare(b.d+pad(String(b.s).split(':')[0]||'99')+String(b.s).split(':')[1]));
   const types=[...new Set(ev.map(e=>e.ty).filter(Boolean))].slice(0,4);if(EVF!=='all'&&!types.includes(EVF))EVF='all';
   const evs=ev.filter(e=>EVF==='all'||e.ty===EVF);
@@ -313,18 +378,20 @@ function vMore(){
   const feed=objs(D&&D.feed).sort((a,b)=>String(b['Time (Bangkok)']).localeCompare(String(a['Time (Bangkok)']))).slice(0,15);
   SHEETS.notes=['Jarvis notes',()=>feed.length?list(feed.map((o,i)=>row({lead:'',title:o.Title,meta:esc([o.Tab,o['Time (Bangkok)']].filter(Boolean).join(' · '))+'<br>'+esc(o.Detail)+(urlIn(o.Link)?' '+link(urlIn(o.Link),'Open'):'')}))):'<p class="empty">Nothing yet.</p>'];
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  $('#v-more').innerHTML=
-   sec('Events, next 2 weeks')+(types.length>1?'<div class="chips">'+[['all','All'],...types.map(t=>[t,cap(t)])].map(([v,l])=>'<button type="button" aria-pressed="'+(EVF===v)+'" data-do="evf:'+esc(v)+'"><span>'+esc(l)+'</span></button>').join('')+'</div>':'')
-   +'<div class="card">'+list(evs.slice(0,4).map(evRow),'No events in the next 2 weeks.')+(evs.length>4?'<button type="button" class="more" data-do="sheet:allev">All '+evs.length+' events<span aria-hidden="true">›</span></button>':'')+'</div>'
-   +sec('Library')+'<div class="card"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="libQ" aria-label="Search links" placeholder="Search links" value="'+esc(LIBQ)+'"></label>'
-     +'<div id="libL">'+libList(libs)+'</div></div>'
-   +sec('App')+'<div class="card">'+list([
+  const evCard=(types.length>1?'<div class="chips">'+[['all','All'],...types.map(t=>[t,cap(t)])].map(([v,l])=>'<button type="button" aria-pressed="'+(EVF===v)+'" data-do="evf:'+esc(v)+'"><span>'+esc(l)+'</span></button>').join('')+'</div>':'')
+   +'<div class="card">'+list(evs.slice(0,4).map(evRow),'No events in the next 2 weeks.')+(evs.length>4?'<button type="button" class="more" data-do="sheet:allev">All '+evs.length+' events<span aria-hidden="true">›</span></button>':'')+'</div>';
+  if(PICKS.length){EVF='all';SHEETS.allev=['Everything else, next 2 weeks',()=>list(ev.map(evRow))]}
+  const segm=segc(MSEG,[['bkk','Bangkok'],['lib','Library'],['app','App']],'mseg');
+  if(MSEG==='bkk'){$('#v-more').innerHTML=segm+(PICKS.length?vCity(ev.length):sec('Events, next 2 weeks')+evCard);return}
+  if(MSEG==='lib'){$('#v-more').innerHTML=segm+sec('Library')+'<div class="card"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="libQ" aria-label="Search links" placeholder="Search links" value="'+esc(LIBQ)+'"></label>'
+     +'<div id="libL">'+libList(libs)+'</div></div>';
+    $('#libQ').addEventListener('input',e=>{LIBQ=e.target.value.trim().toLowerCase();$('#libL').innerHTML=libList(libsQ())});return}
+  $('#v-more').innerHTML=segm+sec('App')+'<div class="card">'+list([
       row({title:'Jarvis notes',meta:'What ran overnight',go:{do:'sheet:notes'}}),
       row({title:'How this app was built',meta:'Case study page',go:{do:'case'}}),
       row({title:'Data sync',meta:esc(DEMO?'Demo data':(ERR?'Last update failed: '+ERR:(SYNC||'Connected'))),act:{label:'Refresh',do:'refresh'}})])+'</div>'
    +'<div class="card pad setup">'+(DEMO?'<p class="small">This is a demo with made-up data. To connect your own data, paste your data link and key.</p><label class="small">Data link<input id="cfgU" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="small">Key<input id="cfgK" autocomplete="off"></label><button type="button" class="btn" data-do="savecfg">Connect</button>'
        :'<p class="small muted">Connected to your Jarvis sheets.'+(D&&D.at?' Data from '+esc(D.at)+' Bangkok time.':'')+'</p><button type="button" class="btn sec2" data-do="forget">Disconnect this phone</button>')+'</div>';
-  $('#libQ').addEventListener('input',e=>{LIBQ=e.target.value.trim().toLowerCase();$('#libL').innerHTML=libList(libsQ())});
 }
 const libsQ=()=>objs(D&&D.brain).filter(o=>o.Section==='LINK'&&(!LIBQ||(o.Item+' '+o.Detail).toLowerCase().includes(LIBQ)));
 function libList(libs){return list(libs.slice(0,40).map(o=>{const u=urlIn(o.Detail)||urlIn(o.Item);const sp=splitT(o.Item);const extra=clean(String(o.Detail).replace(/https:\/\/\S+/g,''));return row({lead:licOf(u,o.Item+' '+o.Detail),title:sp[0],meta:esc(short([sp[1],extra].filter(Boolean).join(' · '),80)),go:u&&safeUrl(u)?{href:u}:null})}),'No links match.')}
@@ -370,6 +437,14 @@ document.addEventListener('click',e=>{
   else if(a.startsWith('lseg:')){LSEG=a.slice(5);store.set('jv-lseg',LSEG);render()}
   else if(a.startsWith('wseg:')){WSEG=a.slice(5);store.set('jv-wseg',WSEG);render()}
   else if(a.startsWith('evf:')){EVF=a.slice(4);render()}
+  else if(a.startsWith('mseg:')){MSEG=a.slice(5);store.set('jv-mseg',MSEG);render()}
+  else if(a.startsWith('pf:')){PF=a.slice(3);render()}
+  else if(a==='phid'){SHOWNO=!SHOWNO;render()}
+  else if(a.startsWith('pk:'))pickSheet(a.slice(3))
+  else if(a.startsWith('pask:'))pickSheet(a.slice(5),true)
+  else if(a.startsWith('pheart:')){const id=a.slice(7);markPick(id,pst(id)==='yes'?'cleared':'interested')}
+  else if(a.startsWith('pno:')){const[,id,y]=a.split(':');markPick(id,'not for me',y)}
+  else if(a.startsWith('pback:'))markPick(a.slice(6),'cleared')
   else if(a.startsWith('sheet:')){const k=a.slice(6),s=SHEETS[k];if(s){openSheet(s[0],s[1](),k);fillSheet()}}
   else if(a.startsWith('go:')){const p=a.slice(3).split(':');CUR=p[0];if(p[1]){if(CUR==='learn'){LSEG=p[1];store.set('jv-lseg',LSEG)}}store.set('jv-tab',CUR);window.scrollTo(0,0);render()}
   else if(a.startsWith('kmove:')){const m=C().MOVES.find(x=>x.id===a.slice(6));if(m)moveSheet(m)}

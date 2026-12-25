@@ -210,3 +210,26 @@ body:has(dialog[open]){overflow:hidden}
 .stepsline svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .top-in{align-items:flex-start}
 .hact{margin-top:4px}
+
+/* Bangkok picks */
+.dtile.g{background:var(--card2)}.dtile.g span{color:var(--muted);text-align:center;line-height:1.15}
+.phero{background:var(--accent);color:var(--onacc);border:0;border-radius:20px;margin:0 16px 10px;padding:18px;display:block;width:calc(100% - 32px);text-align:left}
+.phero span{display:block}.phero .k{font-size:13px;font-weight:600}.phero .t{font:700 22px/1.15 "Inter Tight",Inter,sans-serif;margin:3px 0 5px}.phero .m{font-size:15px;font-weight:500}
+.phero .w{font-size:14px;margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.pk{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
+.list>li:first-child>.pk{border-top:0}
+.pko{flex:1;display:flex;align-items:flex-start;gap:12px;border:0;background:none;text-align:left;padding:10px 0;min-height:52px}
+.pw{display:flex;gap:6px;align-items:flex-start;font-size:13px}
+.pw svg,.pbig svg{flex:none;width:15px;height:15px;margin-top:2px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptag{justify-self:start;font-size:13px;font-weight:600;color:light-dark(#a04a07,#f0a54a);background:light-dark(#fff1dc,#33281a);border-radius:6px;padding:2px 7px;margin-top:2px}
+.pht{flex:none;width:44px;height:48px;margin-right:-10px;border:0;background:none;display:grid;place-items:center;color:var(--ring)}
+.pht svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pht[aria-pressed=true]{color:var(--accent)}.pht[aria-pressed=true] svg{fill:currentColor}
+.pbig{background:var(--tint);border-radius:12px;padding:10px 12px;margin:4px 0 6px;font-size:15px;display:flex;gap:8px}
+.pdl{margin:0}.pdl>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.pdl>div:first-child{border-top:0}.pdl dt{color:var(--muted);font-weight:600}.pdl dd{margin:0}.pdl .pwarn dd{color:light-dark(#a04a07,#f0a54a);font-weight:600}
+.pbt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pbt .wide{grid-column:1/-1}.pbt [aria-pressed=true]{background:var(--ink);color:var(--card)}
+.pask{margin:14px 0 8px;font-weight:600;font-size:15px}
+.prs{display:flex;flex-wrap:wrap;gap:8px}.prs button{border:0;border-radius:999px;background:var(--card2);min-height:44px;padding:0 16px;font-weight:600;font-size:15px}
+.pk .rt,.pk .rm{display:block;-webkit-line-clamp:unset}
+#v-more .segc button{min-height:44px}
